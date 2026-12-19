@@ -7,7 +7,7 @@
 ; ---- ---- ---- ----   ---- ---- ---- ----   ---- ---- ---- ----   ---- ---- ---- ----
 
 
-#Requires AutoHotkey v2.0.26+ ; 限制解释器版本。（实际上不需要这么高的要求，但以防万一。）
+#Requires AutoHotkey v2.0.35+ ; 限制解释器版本。（实际上不需要这么高的要求，但以防万一。）
 #SingleInstance Force         ; 强制覆盖单例。重复启动相当于重新加载。
 
 ProcessSetPriority("AboveNormal") ; 设优先级为“高于正常”。
