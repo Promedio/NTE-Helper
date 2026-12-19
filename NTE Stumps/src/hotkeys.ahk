@@ -74,11 +74,20 @@ class Hotkeys {
 	; - `key_list`：要设置状态的按键列表；
 	; - `enable_state`：要设置的状态，为`true`时设置为"On"，为`false`时设置为"Off"。
 	static set_hotkeys_enable_state(key_list := [], enable_state := false) {
+		target_state_option := enable_state == true ? "On" : "Off"
+
 		for active_title in ACTIVE_TITLE_LIST {
 			HotIfWinActive(active_title)
 
 			for key_name in key_list {
-				Hotkey(key_name, , enable_state == true ? "On" : "Off")
+				Hotkey(key_name, , target_state_option)
+
+				; 若热键还存在配套 Up 热键，也一并设置。
+				try Hotkey(key_name " Up")
+				catch {
+				} else {
+					Hotkey(key_name " Up", , target_state_option)
+				}
 			}
 		}
 		HotIfWinActive()
