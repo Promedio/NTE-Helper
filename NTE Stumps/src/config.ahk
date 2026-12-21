@@ -73,6 +73,16 @@ class Config {
 				static data := true
 			} ; class 附加滚轮
 
+			; 指示当前功能的附加行为。
+			; 在配置文件内作为段的键。
+			class 附加全捡 {
+				; 具体键名。
+				static id   := "附加全捡"
+				; 具体值，布尔类型。
+				; 默认值为`true`。
+				static data := true
+			} ; class 附加全捡
+
 			; 指示当前功能是否可以生效。
 			; 在配置文件内作为段的键。
 			class 启用状态 {
@@ -106,8 +116,8 @@ class Config {
 				; 具体键名。
 				static id   := "启用状态"
 				; 具体值，布尔类型。
-				; 默认值为`true`。
-				static data := true
+				; 默认值为`false`。
+				static data := false
 			} ; class 启用状态
 		} ; class 按键重复
 
@@ -220,6 +230,8 @@ class Config {
 			current_key.data := Self.pas.parse_single_key( IniRead(file_full_path, current_section.id, current_key.id), true) ; 支持空结果。
 			current_key      := current_section.附加滚轮
 			current_key.data := Self.pas.parse_switch(     IniRead(file_full_path, current_section.id, current_key.id))
+			current_key      := current_section.附加全捡
+			current_key.data := Self.pas.parse_switch(     IniRead(file_full_path, current_section.id, current_key.id))
 			current_key      := current_section.启用状态
 			current_key.data := Self.pas.parse_switch(     IniRead(file_full_path, current_section.id, current_key.id))
 
@@ -264,6 +276,8 @@ class Config {
 				IniWrite(                               current_key.data , file_full_path, current_section.id, current_key.id)
 				current_key     := current_section.附加滚轮
 				IniWrite(     Self.pas.stringify_switch(current_key.data), file_full_path, current_section.id, current_key.id)
+				current_key     := current_section.附加全捡
+				IniWrite(     Self.pas.stringify_switch(current_key.data), file_full_path, current_section.id, current_key.id)
 				current_key     := current_section.启用状态
 				IniWrite(     Self.pas.stringify_switch(current_key.data), file_full_path, current_section.id, current_key.id)
 
@@ -305,14 +319,17 @@ class Config {
 			"# 　　如果您留空，当前功能不会生效；" endl .
 			"# ＊“触发按键”是软件向游戏实际发送的按键名，" endl .
 			"# 　　如果您留空，当前功能不会生效；" endl .
-			"# ＊“附加滚轮”指示当前功能是否应在重复中附加滚轮，一般通过托盘菜控制，" endl .
-			"# 　　可填写“开”或“关”。" endl .
-			"# ＊“启用状态”指示当前功能是否应当生效，一般通过托盘菜控制，" endl .
-			"# 　　可填写“开”或“关”。" endl .
+			"# ＊“附加滚轮”指示当前功能是否应在重复中附加滚轮，" endl .
+			"# 　　可填写“开”或“关”，一般通过托盘菜控制；" endl .
+			"# ＊“附加全捡”指示当前功能是否应在重复中触发“一键拾取”，" endl .
+			"# 　　可填写“开”或“关”，一般通过托盘菜控制；" endl .
+			"# ＊“启用状态”指示当前功能是否应当生效，" endl .
+			"# 　　可填写“开”或“关”，一般通过托盘菜控制。" endl .
 			"[" Self.data.交互重复.id "]" endl .
 			Self.data.交互重复.映射按键.id "="                                Self.data.交互重复.映射按键.data  endl .
 			Self.data.交互重复.触发按键.id "="                                Self.data.交互重复.触发按键.data  endl .
 			Self.data.交互重复.附加滚轮.id "="      Self.pas.stringify_switch(Self.data.交互重复.附加滚轮.data) endl .
+			Self.data.交互重复.附加全捡.id "="      Self.pas.stringify_switch(Self.data.交互重复.附加全捡.data) endl .
 			Self.data.交互重复.启用状态.id "="      Self.pas.stringify_switch(Self.data.交互重复.启用状态.data) endl .
 			endl .
 			"# －“按键重复”功能可批量重复按键，区别是成组支持的按键之间不会冲突。" endl .
@@ -419,13 +436,17 @@ class Config {
 			Self.read_config_from_file("..\smp\config_file_used_to_read_wa_default.ini")
 			com.assert(Self.data.交互重复.映射按键.data       , "f")
 			com.assert(Self.data.交互重复.触发按键.data       , "f")
+			com.assert(Self.data.交互重复.附加滚轮.data       , true)
+			com.assert(Self.data.交互重复.附加全捡.data       , true)
 			com.assert(Self.data.交互重复.启用状态.data       , true)
 			com.assert(Self.data.按键重复.按键列表.data.Length, 0)
-			com.assert(Self.data.按键重复.启用状态.data       , true)
-			com.assert(Self.data.杂项设置.全局按键.data, "RShift")
+			com.assert(Self.data.按键重复.启用状态.data       , false)
+			com.assert(Self.data.杂项设置.全局按键.data       , "RShift")
 			Self.read_config_from_file("..\smp\config_file_used_to_read_wa_custom.ini")
 			com.assert(Self.data.交互重复.映射按键.data      , "f")
 			com.assert(Self.data.交互重复.触发按键.data      , "LControl")
+			com.assert(Self.data.交互重复.附加滚轮.data      , true)
+			com.assert(Self.data.交互重复.附加全捡.data      , true)
 			com.assert(Self.data.交互重复.启用状态.data      , true)
 			com.assert(Self.data.按键重复.按键列表.data[1][1], "F1")
 			com.assert(Self.data.按键重复.按键列表.data[1][2], "F2")
@@ -437,7 +458,7 @@ class Config {
 			com.assert(Self.data.按键重复.按键列表.data[3][1], "RAlt")
 			com.assert(Self.data.按键重复.按键列表.data[3][2], "XButton2")
 			com.assert(Self.data.按键重复.启用状态.data      , true)
-			com.assert(Self.data.杂项设置.全局按键.data, "")
+			com.assert(Self.data.杂项设置.全局按键.data      , "")
 		;	Self.read_config_from_file("..\smp\config_file_used_to_read_wa_incorrect_of_no_somekey.ini")  ; 空按键错误。
 		;	Self.read_config_from_file("..\smp\config_file_used_to_read_wa_incorrect_of_invalid_key.ini") ; 无效按键错误。
 		} ; func read_config_from_file

@@ -277,7 +277,19 @@ class Hotkeys {
 					return
 				}
 
-				; 立即发送按键。
+				; 指示附加操作是否应在第一次击键时回避。
+				; 若交互重复功能的映射按键与触发按键一致，按下映射按键的那次发送应保持纯粹，否则认为用户有意识地配置了映射按键，可以直接附加。
+				need_purity := (cfg.data.交互重复.映射按键.data == cfg.data.交互重复.触发按键.data and is_first_keystroke == true) ? true : false
+
+				; 按需发送一次全捡。设置在最前是为了全检操作的顺畅性。
+				; 视情况，全捡不会在第一次击键之前附加，这是为了保持首次击键的纯粹。
+				; 目前此行为还不够仿真，因为没人能在高速击键期间每次都无延迟地输入一次纯组合键。
+				if cfg.data.交互重复.附加全捡.data == true and need_purity == false {
+					Send("!{" this.trigger_key "}")
+				}
+
+				; 发送按键按下。
+				; 此处经测试无需模拟按下，且当前宏的仿真逻辑已事实失效，故此处保留仅为防止相关按键在未来失效（如WSADQE1234等）。
 				Send("{" this.trigger_key " Down}")
 
 				; 计算下一次击键和本次释放的间隔。
@@ -289,9 +301,9 @@ class Hotkeys {
 				SetTimer((*) => Send("{" this.trigger_key " Up}"), - next_release_interval)
 
 				; 按需订阅一次滚轮，不做任任何管理。
-				; 滚轮不会在第一次击键之后附加，这是为了保持首次击键的纯粹。
-				; 目前此行为还不够仿真，因为没有人会在高速击键期间每次都精准地滚一次轮。
-				if cfg.data.交互重复.附加滚轮.data == true and is_first_keystroke == false {
+				; 视情况，滚轮不会在第一次击键之后附加，这是为了保持首次击键的纯粹。
+				; 目前此行为还不够仿真，因为没人会在高速击键期间每次都精准地滚一次轮。
+				if cfg.data.交互重复.附加滚轮.data == true and need_purity == false {
 					; `get_the_next_release_interval`函数刚好可以计算出类似的间隔。嗯，屎山 +1 了。
 					next_scroll_interval := this.get_the_next_release_interval(next_press_interval)
 					SetTimer((*) => Send("{WheelDown}"), - next_scroll_interval)
