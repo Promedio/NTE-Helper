@@ -37,6 +37,7 @@ GLOBAL TEST := FALSE          ; 测试控制。用于决定主页的执行分支
 #Include .\update.ahk         ; 更新检查。简化命名：upc。因受到引用而必须在前引入，有：tra。
 #Include .\hotkeys.ahk        ; 宏组热键。简化命名：hks。因受到引用而必须在前引入，有：tra.cal。
 #Include .\tray.ahk           ; 托盘菜单。简化命名：tra。
+#Include .\themes.ahk         ; 主题样式。简化命名：thm。
 
 
 GLOBAL ACTIVE_TITLE_LIST := [ ; 预期的 WinTitle 列表。
@@ -75,6 +76,9 @@ if TEST == TRUE {
 
 ; 程序逻辑入口。
 entry() {
+	; 设置程序主题。
+	thm.set_menu_theme_global("AllowDark")
+
 	; 确保执行环境。
 	env.ensurance()
 
