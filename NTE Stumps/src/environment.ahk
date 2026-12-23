@@ -35,7 +35,7 @@ class Environment {
 	; 若自身未持有管理员权限，将尝试以管理员权限重新启动；若启动失败，将弹出错误提示。
 	; **注意：此函数可能会退出程序。**
 	; 实现参考：https://bitbucket.org/paclora_epo/calabiyau-helper/src/ce2c332a53d48cab1b87e6b3870195942ca9980a/Auto%20Append%20Meow/Auto%20Append%20Meow%20for%20CalabiYau%20-%201.6.1.ahk#lines-56 。
-	static  verify_uac(Self := env) {
+	static verify_uac(Self := env) {
 		if A_IsAdmin == true {
 			return
 		}

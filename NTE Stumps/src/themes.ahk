@@ -62,7 +62,7 @@ class Themes {
 			"Ptr"           ;      FARPROC
 		) : 0)
 
-		; 若两函数均有地址则分别调用，其中 set_preferred_app_mode 调用成功时返回 0，失败时返回 -1。
+		; 若两函数均有地址则分别调用，其中 set_preferred_app_mode 调用成功时返回 0，失败时通常返回 -1。
 		if set_preferred_app_mode != 0 and flush_menu_themes != 0 {
 			finres := dllCall(set_preferred_app_mode, "Int", mode) >= 0 ? true : false
 			dllCall(flush_menu_themes)

@@ -8,7 +8,7 @@
 
 
 #Requires AutoHotkey v2.0.35+ ; 限制解释器版本。（实际上不需要这么高的要求，但以防万一。）
-#SingleInstance Force         ; 强制覆盖单例。重复启动相当于重新加载。
+#SingleInstance Force         ; 强制替换现有单例。重复启动相当于重新加载。
 
 ProcessSetPriority("AboveNormal") ; 设优先级为“高于正常”。
 ListLines(0)                      ; 关闭执行历史。
@@ -26,8 +26,8 @@ A_MenuMaskKey := "" ; 防止遮盖控制键。
 
 
 ;@Ahk2Exe-IgnoreBegin
-GLOBAL MAIN := TRUE           ; 引入控制。用于抑制分布页的自动执行。
-GLOBAL TEST := FALSE          ; 测试控制。用于决定主页的执行分支。
+GLOBAL MAIN := TRUE           ; 引入控制。用于抑制分部页的自动执行。
+GLOBAL TEST := FALSE          ; 测试控制。用于决定是否进入测试分支。
 ;@Ahk2Exe-IgnoreEnd
 
 #Include .\common.ahk         ; 通用功能。简化命名：com。因受到引用而必须在前引入，有：cfg、cfg.pas、upc。
@@ -41,8 +41,8 @@ GLOBAL TEST := FALSE          ; 测试控制。用于决定主页的执行分支
 
 
 GLOBAL ACTIVE_TITLE_LIST := [ ; 预期的 WinTitle 列表。
-;	"异环"               ,    ; 稳固标题，无法在游戏内的悬浮窗口上使用（如登录提示）。
-	"ahk_exe HTGame.exe" ,    ; 固定程序，可能误判，能直接支持多个区服和客户端。
+;	"异环"               ,    ; 稳固标题。无法在游戏内的悬浮窗口上使用（如登录提示）。
+	"ahk_exe HTGame.exe" ,    ; 固定程序。可能误判，能直接支持多个区服和客户端。
 ;	"ahk_class Notepad++",    ; 仅限调试。
 ;	"ahk_exe Code.exe"   ,    ; 仅限调试。
 ]

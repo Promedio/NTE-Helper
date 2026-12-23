@@ -13,7 +13,7 @@
 ; ---- ---- ---- ----   ---- ---- ---- ----   ---- ---- ---- ----   ---- ---- ---- ----
 
 
-#Include .\tray\callback.ahk ; 类型解析。简化命名：cal。
+#Include .\tray\callback.ahk ; 托盘回调。简化命名：cal。
 
 ; tray.ahk\Tray
 global tra := Tray
@@ -29,7 +29,7 @@ class Tray {
 
 
 
-	; 托盘菜单的子项，仅供父类使用。
+	; 托盘菜单的子项，仅供外层类使用。
 	class item {
 		; 触发类项，将打开一个页面来展示信息。
 		; 此项必须置顶（顺序必须为1），有更新时文本可能变化，故`name`变量应在变动时及时更新。
@@ -105,7 +105,7 @@ class Tray {
 
 
 	; 构造托盘菜单。
-	; 托盘图标的默认击键被设为单次，功能被设置为切换热键的挂起状态。
+	; 激活托盘菜单功能的点击次数被设为单次，功能为切换热键的挂起状态。
 	static construct_tray_menu(Self := tra, menu := A_TrayMenu) {
 		menu.Delete()
 
@@ -134,9 +134,9 @@ class Tray {
 	; 该函数的刷新结果始终反映实际情况。
 	static refresh_tray_menu_status(Self := tra, menu := A_TrayMenu) {
 		if A_IsSuspended == false {
-			menu.Check(  Self.item.全局功能启用状态.id)
+			menu.Check(  Self.item.全局功能启用状态.name)
 		} else {
-			menu.Uncheck(Self.item.全局功能启用状态.id)
+			menu.Uncheck(Self.item.全局功能启用状态.name)
 		}
 		if cfg.data.交互重复.启用状态.data == true {
 			menu.Check(  Self.item.交互重复启用状态.name)

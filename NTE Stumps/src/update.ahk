@@ -22,7 +22,7 @@ global upc := Update
 
 ; 用作模块或命名空间：upc。（c 意自 checker。）
 class Update {
-	; 执行一次请求，判别当前项目是否有云端更新。
+	; 执行一次请求，判断当前项目是否有云端更新。
 	; **注意：这是一个耗时函数。**
 	; - `timeout`：请求全程的最大等待时间（单位为秒）；
 	; - `assumed_local_version`：假定本地版本号，若给定可覆盖本地版本号；
@@ -71,7 +71,7 @@ class Update {
 	; **注意：此函数不提供保证。**
 	; - `current_version`：要对比的当前版本号；
 	; - `latest_version`：要对比的最新版本号；
-	; - 返回值：最新更大时返回`1`，两者相等时返回`0`，当前更大是返回`-1`，尚不确定是否可以出错。
+	; - 返回值：当前更大时返回`-1`，两者相等时返回`0`，最新更大时返回`1`。尚不确定是否可以出错。
 	; 有关版本对比，详见：https://wyagd001.github.io/v2/docs/lib/VerCompare.htm 。
 	static compare_version(current_version, latest_version) {
 		compared_result := VerCompare(current_version, latest_version)
@@ -167,7 +167,7 @@ class Update {
 				continue
 			}
 
-			; 每行的第一个元素是项目标识符，第二个元素是具体是版本号，后续均为注释（使用前需插回空格）。
+			; 每行的第一个元素是项目标识符，第二个元素是具体版本号，后续均为注释（使用前需插回空格）。
 			if single_line_content.Get(1) != "019dd8f1-f5a6-750a-848a-12a5e4f9d3c5" {
 				continue
 			} else {

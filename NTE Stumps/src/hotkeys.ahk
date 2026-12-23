@@ -22,7 +22,7 @@ global hks := Hotkeys
 
 ; 用作模块或命名空间：hks。
 class Hotkeys {
-	; 根据相关启用状态创建带有默认启用状态的热键。
+	; 根据相关启用状态创建带有对应状态的热键。
 	; 函数将自动应用`ACTIVE_TITLE_LIST`。
 	static create(Self := hks) {
 		for active_title in ACTIVE_TITLE_LIST {
@@ -168,7 +168,7 @@ class Hotkeys {
 
 
 		; 重复触发已按下按键的宏逻辑。
-		; 此类为单个按键设计，保持按下时触发的第一个击键有更长延迟。
+		; 此类为单个按键设计，每次按下时触发的前两个击键之间的间隔更长。
 		; 实现参考：`RepeatKeystrokeMultiple`类和`DoubleKeystroke`类。
 		class RepeatKeystrokeSingle extends Hotkeys.macro.RepeatKeystrokeBase {
 			; 触发实例的按键。
@@ -230,7 +230,7 @@ class Hotkeys {
 			; 函数会根据实例创建时的按键名来过滤来自系统的自动重复击键；
 			; 如果有不同于初次触发的按键传入，函数会立即显示错误消息提示框；
 			; 函数通过计时器来重复触发击键，并通过计算浮动间隔来使得击键不那么整齐。
-			; 每次按键按下的第一次击键都拥有更长延迟，以防止意外重复击键；
+			; 每次按下时触发的前两个击键之间的间隔更长，以防止意外重复击键；
 			; 按键每次抬起时，击键计时器也随即停止，函数不再活动。
 			; - `key_name_from_call`：自然传入的按键名。
 			; 有关计时调用，详见：https://wyagd001.github.io/v2/docs/lib/SetTimer.htm 。
@@ -266,7 +266,7 @@ class Hotkeys {
 			; - `is_first_keystroke`：指示函数是否为第一次击键（也就是物理按下的那次击键）。
 			press_key(is_first_keystroke := false) {
 				; 此处为防止因抬起热键的热键变体失去焦点而未能触发中止所带来的疏漏，此处触发则意味着宏相当于被触发了抬起，
-				; 但是，热键是可能在保持按时下失去了焦点再回归释放的，在当前单键中暂时不会引发问题。具体细节如下——
+				; 但是，热键是可能在保持按下的过程中失去了焦点后再回归释放的，在当前单键中暂时不会引发问题。具体细节如下——
 				; 挂起时不应触发，这是为了避免在重复期间触发的挂起被忽视；
 				; 未处于当前热键变体的窗口时不应触发，这是为了避免在重复期间的切换窗口仍持续重复。
 				; 以上两种情况由于缺失了后续热键的触发条件，一旦放行则没有机会触发停止。
@@ -281,36 +281,36 @@ class Hotkeys {
 				; 若交互重复功能的映射按键与触发按键一致，按下映射按键的那次发送应保持纯粹，否则认为用户有意识地配置了映射按键，可以直接附加。
 				need_purity := (cfg.data.交互重复.映射按键.data == cfg.data.交互重复.触发按键.data and is_first_keystroke == true) ? true : false
 
-				; 按需发送一次全捡。设置在最前是为了全检操作的顺畅性。
-				; 视情况，全捡不会在第一次击键之前附加，这是为了保持首次击键的纯粹。
+				; 按需发送一次全捡。设置在最前是为了全捡操作的顺畅性。
+				; 视情况，全捡不会在（紧随）第一次击键之前附加，这是为了保持首次击键的纯粹。
 				; 目前此行为还不够仿真，因为没人能在高速击键期间每次都无延迟地输入一次纯组合键。
 				if cfg.data.交互重复.附加全捡.data == true and need_purity == false {
 					Send("!{" this.trigger_key "}")
 				}
 
 				; 发送按键按下。
-				; 此处经测试无需模拟按下，且当前宏的仿真逻辑已事实失效，故此处保留仅为防止相关按键在未来失效（如WSADQE1234等）。
+				; 此处经测试无需模拟按下，且当前宏的仿真逻辑已事实失效，故此处保留仅为防止相关按键在未来失效（如WASDQE1234等）。
 				Send("{" this.trigger_key " Down}")
 
 				; 计算下一次击键和本次释放的间隔。
 				next_press_interval := this.get_the_next_press_interval()
 				next_release_interval := this.get_the_next_release_interval(next_press_interval)
 
-				; 订阅一次释放，不做任任何管理。
+				; 订阅一次释放，不做任何管理。
 				; 这是考虑到不同按键之间有重叠比较正常，而因主动触发较快导致的重叠也不应该忽略抬起。
 				SetTimer((*) => Send("{" this.trigger_key " Up}"), - next_release_interval)
 
-				; 按需订阅一次滚轮，不做任任何管理。
-				; 视情况，滚轮不会在第一次击键之后附加，这是为了保持首次击键的纯粹。
+				; 按需订阅一次滚轮，不做任何管理。
+				; 视情况，滚轮不会（紧随）在第一次击键之后附加，这是为了保持首次击键的纯粹。
 				; 目前此行为还不够仿真，因为没人会在高速击键期间每次都精准地滚一次轮。
 				if cfg.data.交互重复.附加滚轮.data == true and need_purity == false {
-					; `get_the_next_release_interval`函数刚好可以计算出类似的间隔。嗯，屎山 +1 了。
+					; `get_the_next_release_interval`函数刚好可以计算出类似的间隔。耦合屎山 +1，有变动的时候再说。
 					next_scroll_interval := this.get_the_next_release_interval(next_press_interval)
 					SetTimer((*) => Send("{WheelDown}"), - next_scroll_interval)
 				;	ToolTip(Format("Pt {:03}`nRt {:03}`nSt {:03}", next_press_interval, next_release_interval, next_scroll_interval))
 				}
 
-				; 如果为第一次击键，使其拥有特殊延迟。
+				; 如果为第一次击键，其与第二次击键之间的间隔更长。
 				; 延迟到此处重新计算是为了让上方的两个一次性订阅能够与后续击键的延迟保持在同一基准上，
 				; 尽管这样似乎不够拟真了，但更符合最初的设计。
 				if is_first_keystroke == true {
@@ -333,7 +333,7 @@ class Hotkeys {
 
 
 
-			; 将宏实例重置到相当于没有任何按键按下时的状态，但不包含需要在多次之间记住的独立标记。
+			; 将宏实例重置到相当于没有任何按键按下时的状态，但不会重置需要在多次之间记住的独立标记。
 			; 每次试图重置宏状态时都应该调用此函数。
 			reset_status() {
 				this.key_block := false
@@ -399,7 +399,7 @@ class Hotkeys {
 			; 注意：此抬起的按键在内部被缓存，因此不受`current_key`变化的影响。
 			press_key() {
 				; 此处为防止因抬起热键的热键变体失去焦点而未能触发中止所带来的疏漏，此处触发则意味着宏相当于被触发了抬起，
-				; 但是，热键是可能在保持按时下失去了焦点再回归释放的，在当前单键中暂时不会引发问题。具体细节如下——
+				; 但是，热键是可能在保持按下的过程中失去了焦点后再回归释放的。具体细节如下——
 				; 挂起时不应触发，这是为了避免在重复期间触发的挂起被忽视；
 				; 未处于当前热键变体的窗口时不应触发，这是为了避免在重复期间的切换窗口仍持续重复。
 				; 以上两种情况由于缺失了后续热键的触发条件，一旦放行则没有机会触发停止。
@@ -425,7 +425,7 @@ class Hotkeys {
 				next_release_interval := this.get_the_next_release_interval(next_press_interval)
 			;	ToolTip(Format("Pt {:03}`nRt {:03}", next_press_interval, next_release_interval))
 
-				; 订阅一次释放，不做任任何管理。
+				; 订阅一次释放，不做任何管理。
 				; 这是考虑到不同按键之间有重叠比较正常，并且因主动触发较快而导致的重叠也不应忽略抬起。
 				SetTimer((*) => Send("{" current_key " Up}"), - next_release_interval)
 
@@ -449,7 +449,7 @@ class Hotkeys {
 
 
 
-			; 将宏实例重置到相当于没有任何按键按下时的状态，但不包含需要在多次之间记住的独立标记。
+			; 将宏实例重置到相当于没有任何按键按下时的状态，但不会重置需要在多次之间记住的独立标记。
 			; 每次试图重置宏状态时都应该调用此函数。
 			reset_status() {
 				this.current_key := ""
@@ -459,9 +459,9 @@ class Hotkeys {
 
 
 		; 在一定时间内连续击键两次便可触发宏逻辑。
-		; 此类被设计为不影响按键的原有功能，因此必须绑定腭化按键，除非不需要按键的原有功能。
+		; 此类被设计为不影响按键的原有功能，因此必须绑定带有穿透前缀的按键，除非不需要按键的原有功能。
 		; 注意：不能将此类的实例绑定给多个按键；此宏的实例必须额外绑定`CallUp`方法。
-		; 有关腭化按键，请见：https://wyagd001.github.io/v2/docs/Hotkeys.htm#Tilde 。
+		; 有带有穿透前缀的按键，请见：https://wyagd001.github.io/v2/docs/Hotkeys.htm#Tilde 。
 		class DoubleKeystroke {
 			; 宏所绑定的按键名。
 			bound_key_name := ""
@@ -574,15 +574,15 @@ class Hotkeys {
 			reset_status() {
 				this.key_block := false
 			} ; func reset_status
-		} ; class DoubleKeyPress
+		} ; class DoubleKeystroke
 
 
 
 		; 在一定时间内连续击键两次便可挂起所有热键（也就是调用了`tra.cal.全局功能启用状态`），同时还将根据具体状态播放一声短促的声音。
-		; 此类建议绑定腭化按键，详见`hks.macro.DoubleKeystroke`的说明。
+		; 此类建议绑定带有穿透前缀的按键，详见`hks.macro.DoubleKeystroke`的说明。
 		class DoubleKeystrokeToSwitchSuspendState extends Hotkeys.macro.DoubleKeystroke {
 			; 重新实现的宏逻辑，将调用`tra.cal.全局功能启用状态`，如果触发结果为启用则发出 G6 哔声，为挂起则发出 G5 哔声。
-			; 注意：此函数在系统层面是阻塞的，因此可能会影响连续击键的流程度，比如在连续四次击键时可能无法连续响应两次逻辑，而需要在听到声音时停止一些时间。
+			; 注意：此函数在系统层面是阻塞的，因此可能会影响连续击键的流程度，比如在连续四次击键时可能无法连续完成两次切换，而需要在听到声音时稍等一下。
 			macro_logic() {
 				tra.cal.全局功能启用状态()
 				if A_IsSuspended == false {

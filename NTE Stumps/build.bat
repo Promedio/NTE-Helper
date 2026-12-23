@@ -39,7 +39,7 @@ ECHO Output: %output_path%
 :: 有关编译命令，详见：https://wyagd001.github.io/v2/docs/Scripts.htm#ahk2exe-run 。  
 "%compiler_path%" /base "%base_path%" /in "%source_path%" /out "%output_path%" || GOTO EXIT
 
-:: 如果发现了 UPX，也执行加壳。  
+:: 如果发现了 UPX，也执行压缩。  
 IF EXIST "%upx_path%" (
 	ECHO Upx: %upx_path%
 	"%upx_path%" --ultra-brute --no-lzma "%output_path%" || GOTO EXIT

@@ -68,9 +68,9 @@ class Parse {
 	; 解析多组按键列表。
 	; 从指定形式的字符串中解析出具有标准按键名的按键列表，解析失败（按键无效或重复）时将弹出错误提示。
 	; **注意：此函数可能会退出程序。**
-	; - `key_list_text`：以`,`和`;`分割的按键列表字符串，以`;`分割成组，以`,`分割为成员（也可以是全角形式）；
+	; - `key_list_text`：以`,`和`;`分割组成的按键列表字符串，以`;`分割成组，以`,`分隔为成员（也可以是全角形式）；
 	; - 返回值：以标准按键名字符串为成员的二维数组，视情况也可能返回空数组，因此该返回值不一定总有成员。
-	; **注意：不正确的热键创建也可能触发此函数的错误。**
+	; **注意：不正确的热键创建也可能引起此函数的错误。**
 	static parse_td_key_list(key_list_text, Self := cfg.pas) {
 		; 过滤给定文本，去除空格、转换全角逗号和分号。
 		key_list_text_of_filtered := ""
@@ -87,12 +87,12 @@ class Parse {
 			}
 		}
 
-		; 按键总组，默认为空（空成员也具位置，也就是说`[[]]`有 1 长度。
+		; 按键总组，默认为空（空成员也具位置，也就是说`[[]]`有 1 长度，因此实现会避免内部空组）。
 		; 以 `;` 为分割解析字符串，每次循环为一个按键组，忽略空组。
 		key_group := []
 		loop parse key_list_text_of_filtered, ";" {
 			; 按键单组，默认为空。
-			; 以 `,` 为分割解析字符串，每次循环为一个按键，忽略空字符串。
+			; 以 `,` 为分隔解析字符串，每次循环为一个按键，忽略空字符串。
 			key_list_of_single_group := []
 			loop parse A_LoopField, "," {
 				; 跳过空的解析结果。
@@ -118,7 +118,7 @@ class Parse {
 						, A_ThisFunc
 					)
 				}
-				; 创建一个无效的热键，以供后续逻辑检测重复。
+				; 创建一个关闭的无逻辑热键，以供后续逻辑检测重复。
 				Hotkey(standard_key_name, (*) => {}, "Off")
 				; 追加标准按键名。
 				key_list_of_single_group.Push(standard_key_name)
@@ -164,7 +164,7 @@ class Parse {
 			Hotkey(standard_key_name)
 			finres := true
 		}
-		
+
 		return finres
 	} ; func check_key_duplicate
 
@@ -173,7 +173,7 @@ class Parse {
 	; 序列化多组按键列表。
 	; 将以按键名为成员的二维数组序列化为字符串。
 	; - `key_list`：以按键名字符串为成员的二维数组；
-	; - 返回值：以`,`和`;`分割的按键列表字符串，以`;`分割成组，以`,`分割为成员，视情况也可能返回空字符串。
+	; - 返回值：以`,`和`;`分割组成的按键列表字符串，以`;`分割成组，以`,`分隔为成员，视情况也可能返回空字符串。
 	static stringify_td_key_list(key_list) {
 		finres := ""
 
@@ -276,7 +276,7 @@ class Parse {
 				dui.error_dialog("布尔型序列化遇到其它类型。", A_ThisFunc, "内部错误")
 			}
 		}
-	} ; func stringify_witch
+	} ; func stringify_switch
 
 
 
@@ -346,12 +346,12 @@ class Parse {
 				for one in td_array {
 					; 内层数组不能为空。
 					if one.Length == 0 {
-						com.assert(1,0)
+						com.assert(1, 0)
 					}
 					for two in one {
 						; 成员不能是空字符串。
 						if two == "" {
-							com.assert(1,0)
+							com.assert(1, 0)
 						}
 						finres .= two " "
 					}

@@ -94,13 +94,13 @@ class Config {
 			} ; class 启用状态
 		} ; class 交互重复
 
-		; 其它按键重复，根据分隔符分组触发，组间互斥覆盖。
+		; 其它按键重复，根据分隔符分组触发，组间独立执行，组内互斥覆盖。
 		; 在配置文件内作为段。
 		class 按键重复 {
 			; 具体段名。
 			static id := "按键重复"
 
-			; 一个被`,`和`;`分割的按键列表，被`;`分割成组，其内成员由`,`分割。
+			; 一个被`,`和`;`分割组成的按键列表，被`;`分割成组，其内成员由`,`分隔。
 			; 在配置文件内作为段的键。
 			class 按键列表 {
 				; 具体键名。
@@ -142,7 +142,7 @@ class Config {
 
 
 	; 初始化配置数据，应在使用`cfg.data`前调用一次，程序整个生命周期内无需再次调用。
-	; 打开并读取和格式化配置文件，解析或写入出错时将弹出错误提示以中止程序，若文件不存在则创建，打开或创建失败时将弹出警告提示，由用户选择是否要继续执行。
+	; 打开并读取和格式化配置文件，解析或写入出错时将弹出错误提示以继续或中止程序，若文件不存在则创建，打开或创建失败时将弹出警告提示，由用户选择是否要继续执行。
 	; **注意：此函数可能会退出程序。**
 	; - `file_full_name`：配置文件的完整文件名；
 	; - `file_dir`：配置文件所在目录的路径，默认为程序所在的目录（`A_ScriptDir`）。
@@ -165,7 +165,7 @@ class Config {
 			}
 		}
 		; 配置文件已经存在，尝试读取——
-		; 若读取成功，程序还将执行一次写入来格式化，写入失败时不做任何提示；
+		; 若读取成功，程序还将执行一次写入来格式化按键名，写入失败时不做任何提示；
 		; 若读取失败，程序弹出警告提示框，如果用户选择继续执行，程序将使用默认值，
 		; 此处还尝试写入一次，这是为了补充缺失的配置部分，写入失败时不做任何提示。
 		; 备注：所以其实不管怎么样都执行一次静默写入，写在 finally 里了。
@@ -215,10 +215,10 @@ class Config {
 
 
 	; 从配置文件中读取数据。
-	; 打开并读取配置文件，目标不存在时不存在或打开失败时原样返回`IniRead`的错误，解析失败时将弹出错误提示。
+	; 打开并读取配置文件，目标不存在或打开失败时原样抛出`IniRead`的错误，解析失败时将弹出错误提示。
 	; **注意：此函数可能会退出程序。**
 	; - `file_full_path`：配置文件的完整路径；
-	; - 返回值：读取成功时返回`true`，读取失败时返回`OSError`。
+	; - 返回值：读取成功时返回`true`，读取失败时抛出`OSError`。
 	; 实现参考：https://bitbucket.org/paclora_epo/calabiyau-helper/src/ce2c332a53d48cab1b87e6b3870195942ca9980a/Scroll%20Wheel%20Behavior/Scroll%20Wheel%20Behavior%20for%20CalabiYau%20-%201.1.3.ahk#lines-213 、https://bitbucket.org/paclora_epo/3oostumps/src/fb6b63869c04e6e1ccdf038bf947447eee4e966c/%E6%BA%90%E7%A0%81/3ooStumps/.PARTIAL/DataValidation.ahk#lines-126 。
 	static read_config_from_file(file_full_path, Self := cfg) {
 		try {
@@ -247,7 +247,7 @@ class Config {
 			current_key      := current_section.全局按键
 			current_key.data := Self.pas.parse_single_key( IniRead(file_full_path, current_section.id, current_key.id), true) ; 支持空结果。
 		} catch {
-			throw ; 抛出而不报错是因为上层逻辑中可能存在不同的解释方式。
+			throw ; 抛出而不报错是因为上层逻辑中可能存在不同解释。
 		}
 
 		return true
@@ -256,10 +256,10 @@ class Config {
 
 
 	; 将当前配置写入配置文件。
-	; 打开并覆盖写入配置文件，目标不存在时创建新文件，打开或创建失败时原样返回`FileOpen`的错误。
+	; 打开并覆盖写入配置文件，目标不存在时创建新文件，打开或创建失败时原样抛出`FileOpen`的错误。
 	; - `file_full_path`：配置文件的完整路径；
 	; - `full_stringify`：指示是否需要完整序列化，多用于初次创建配置文件。
-	; - 返回值：写入成功时返回`true`，失败时返回`OSError`。
+	; - 返回值：写入成功时返回`true`，失败时抛出`OSError`。
 	; 实现参考：https://bitbucket.org/paclora_epo/calabiyau-helper/src/ce2c332a53d48cab1b87e6b3870195942ca9980a/Scroll%20Wheel%20Behavior/Scroll%20Wheel%20Behavior%20for%20CalabiYau%20-%201.1.3.ahk#lines-308 。
 	static write_config_to_file(file_full_path, full_stringify := false, Self := cfg) {
 		try {
@@ -294,7 +294,7 @@ class Config {
 				IniWrite(                               current_key.data, file_full_path, current_section.id, current_key.id)
 			}
 		} catch {
-			throw ; 抛出而不报错是因为上层逻辑中可能存在不同的解释方式。
+			throw ; 抛出而不报错是因为上层逻辑中可能存在不同解释。
 		}
 
 		return true
@@ -320,31 +320,32 @@ class Config {
 			"# ＊“触发按键”是软件向游戏实际发送的按键名，" endl .
 			"# 　　如果您留空，当前功能不会生效；" endl .
 			"# ＊“附加滚轮”指示当前功能是否应在重复中附加滚轮，" endl .
-			"# 　　可填写“开”或“关”，一般通过托盘菜控制；" endl .
+			"# 　　可填写“开”或“关”，一般通过托盘菜单控制；" endl .
 			"# ＊“附加全捡”指示当前功能是否应在重复中触发“一键拾取”，" endl .
-			"# 　　可填写“开”或“关”，一般通过托盘菜控制；" endl .
+			"# 　　可填写“开”或“关”，一般通过托盘菜单控制；" endl .
 			"# ＊“启用状态”指示当前功能是否应当生效，" endl .
-			"# 　　可填写“开”或“关”，一般通过托盘菜控制。" endl .
+			"# 　　可填写“开”或“关”，一般通过托盘菜单控制。" endl .
 			"[" Self.data.交互重复.id "]" endl .
-			Self.data.交互重复.映射按键.id "="                                Self.data.交互重复.映射按键.data  endl .
-			Self.data.交互重复.触发按键.id "="                                Self.data.交互重复.触发按键.data  endl .
-			Self.data.交互重复.附加滚轮.id "="      Self.pas.stringify_switch(Self.data.交互重复.附加滚轮.data) endl .
-			Self.data.交互重复.附加全捡.id "="      Self.pas.stringify_switch(Self.data.交互重复.附加全捡.data) endl .
-			Self.data.交互重复.启用状态.id "="      Self.pas.stringify_switch(Self.data.交互重复.启用状态.data) endl .
+			Self.data.交互重复.映射按键.id "=" Self.data.交互重复.映射按键.data endl .
+			Self.data.交互重复.触发按键.id "=" Self.data.交互重复.触发按键.data endl .
+			Self.data.交互重复.附加滚轮.id "=" Self.pas.stringify_switch(Self.data.交互重复.附加滚轮.data) endl .
+			Self.data.交互重复.附加全捡.id "=" Self.pas.stringify_switch(Self.data.交互重复.附加全捡.data) endl .
+			Self.data.交互重复.启用状态.id "=" Self.pas.stringify_switch(Self.data.交互重复.启用状态.data) endl .
 			endl .
-			"# －“按键重复”功能可批量重复按键，区别是成组支持的按键之间不会冲突。" endl .
+			"# －“按键重复”功能可批量重复按键，区别是不同组的按键可各自重复。" endl .
 			"# 　　当您按下任何在“按键列表”中列出的按键时，软件将持续发送那些按键。" endl .
 			"# ＊“按键列表”是您需要在按下某些按键时重复触发击键的按键名的列表，" endl .
 			"# 　　由分号（也就是“;”）分割成组，组内由逗号（也就是“,”）分隔按键名，" endl .
-			"# 　　组之间的按键独立执行触发，而组内部的只会重复最后一个按下的按键，" endl .
+			"# 　　组之间的按键独立执行触发，而组的内部只会重复最后一个按下的按键，" endl .
 			"# 　　也就是说，对于像“1, 2, 3, 4; q, e, r; LShift, RButton”这样的配置，" endl .
 			"# 　　当您同时按下“1”“2”“3”“4”的时候，" endl .
-			"# 　　软件第一开始会触发您第一个按下的按键，" endl .
-			"# 　　但紧接着只会重复您最后一个按下的按键（您按下按键的时机总分先后），" endl .
+			"# 　　软件一开始会触发您按下的第一个按键，" endl .
+			"# 　　但紧接着只会重复您按下的最后一个按键（您按下按键的时机总有先后），" endl .
 			"# 　　这时，如果还有其它处于列表中的按键被按下（譬如“LShift”），" endl .
 			"# 　　那么软件就有了两个正在重复击键的按键，因为在这个假设的例子中，" endl .
-			"# 　　您按下的按键刚好在两个按键组中——如果您不需要这个功能，可以留空；" endl .
-			"# ＊“启用状态”指示当前功能是否应当生效，一般通过托盘菜控制，" endl .
+			"# 　　您按下的按键刚好处于两个不同的按键组中，" endl .
+			"# 　　如果您不需要这个功能，可以留空；" endl .
+			"# ＊“启用状态”指示当前功能是否应当生效，一般通过托盘菜单控制，" endl .
 			"# 　　可填写“开”或“关”。" endl .
 			"[" Self.data.按键重复.id "]" endl .
 			Self.data.按键重复.按键列表.id "=" Self.pas.stringify_td_key_list(Self.data.按键重复.按键列表.data) endl .
@@ -364,15 +365,15 @@ class Config {
 
 
 	; 打开指定文件。
-	; 打开指定文件，也可指定当目标不存在时创建新文件，打开或创建失败时原样返回`FileOpen`的错误。
+	; 打开指定文件，也可指定当目标不存在时创建新文件，打开或创建失败时原样抛出`FileOpen`的错误。
 	; - `file_full_path`：要打开的文件的完整路径；
 	; - `create_if_not_exist`：指示函数是否应在目标不存在时创建新文件，需要写入文件时必须为`true`；
 	; - `eol_opt`：行结束符选项，配置为 `n 时可自动以面向Windows平台的方式处理换行符；
-	; - 返回值：成功打开时返回`File`对象，失败时返回`OSError`。
+	; - 返回值：成功打开时返回`File`对象，失败时抛出`OSError`。
 	; 实现参考：https://bitbucket.org/paclora_epo/calabiyau-helper/src/ce2c332a53d48cab1b87e6b3870195942ca9980a/Disable%20System%20Hotkey/Disable%20System%20Hotkey%20for%20CalabiYau%20-%201.1.0.ahk#lines-293 。
 	static open_file(file_full_path, create_if_not_exist := false, eol_opt := "`n") {
 		try {
-			; 使用 UTF-16 是因为 IniRead 和 IniWrite 只支持 UTF-16 件中的 Unicode，详见：https://wyagd001.github.io/v2/docs/lib/IniRead.htm#Remarks 。
+			; 使用 UTF-16 是因为 IniRead 和 IniWrite 只支持 UTF-16 文件中的 Unicode，详见：https://wyagd001.github.io/v2/docs/lib/IniRead.htm#Remarks 。
 			return FileOpen(file_full_path, (create_if_not_exist ? "rw " : "r ") . eol_opt, "UTF-16")
 		} catch {
 			throw
@@ -382,9 +383,9 @@ class Config {
 
 
 	; 创建一个新文件。
-	; 以给定路径创建文件，目标存在时不创建，创建失败时原样返回`FileOpen`的错误。
+	; 以给定路径创建文件，目标存在时不创建，创建失败时原样抛出`FileOpen`的错误。
 	; - `file_full_path`：要创建的文件的完整路径；
-	; - 返回值：创建成功或无需创建时返回`true`，创建失败时返回`OSError`。
+	; - 返回值：创建成功或无需创建时返回`true`，创建失败时抛出`OSError`。
 	; 实现参考：https://bitbucket.org/paclora_epo/calabiyau-helper/src/ce2c332a53d48cab1b87e6b3870195942ca9980a/Disable%20System%20Hotkey/Disable%20System%20Hotkey%20for%20CalabiYau%20-%201.1.0.ahk#lines-273 。
 	static create_file_with_check(file_full_path) {
 		finres := false
@@ -396,7 +397,7 @@ class Config {
 		}
 
 		try {
-			; 使用 UTF-16 是因为 IniRead 和 IniWrite 只支持 UTF-16 件中的 Unicode，详见：https://wyagd001.github.io/v2/docs/lib/IniRead.htm#Remarks 。
+			; 使用 UTF-16 是因为 IniRead 和 IniWrite 只支持 UTF-16 文件中的 Unicode，详见：https://wyagd001.github.io/v2/docs/lib/IniRead.htm#Remarks 。
 			FileOpen(file_full_path, "w", "UTF-16").Close()
 			finres := true
 		} catch {
