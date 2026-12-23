@@ -459,8 +459,8 @@ class Config {
 			com.assert(Self.data.按键重复.按键列表.data[3][2], "XButton2")
 			com.assert(Self.data.按键重复.启用状态.data      , true)
 			com.assert(Self.data.杂项设置.全局按键.data      , "")
-		;	Self.read_config_from_file("..\smp\config_file_used_to_read_wa_incorrect_of_no_somekey.ini")  ; 空按键错误。
-		;	Self.read_config_from_file("..\smp\config_file_used_to_read_wa_incorrect_of_invalid_key.ini") ; 无效按键错误。
+		;	Self.read_config_from_file("..\smp\config_file_used_to_read_wa_incorrect_with_missing_keys.ini") ; 空按键错误。
+		;	Self.read_config_from_file("..\smp\config_file_used_to_read_wa_incorrect_with_invalid_keys.ini") ; 无效按键错误。
 		} ; func read_config_from_file
 
 
