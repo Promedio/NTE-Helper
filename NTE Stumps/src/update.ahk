@@ -191,10 +191,10 @@ class Update {
 		finres := ""
 
 		Sender := ComObject("WinHttp.WinHttpRequest.5.1")
-		Sender.Open("GET", api_link, true)
-		Sender.Send()
 
 		try {
+			Sender.Open("GET", api_link, true)
+			Sender.Send()
 			Sender.WaitForResponse(timeout)
 			finres := Sender.ResponseText
 		}
