@@ -55,7 +55,7 @@ GLOBAL ACTIVE_TITLE_LIST := [ ; 预期的 WinTitle 列表。
 try {
 	TEST := TEST
 	if TEST == FALSE {
-		entry()
+		throw Error()
 	}
 }
 catch {
