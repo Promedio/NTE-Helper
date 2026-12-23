@@ -122,7 +122,7 @@ class Hotkeys {
 			__New(active_title, repeat_interval := 1000 / 6, floating_multiplier := 1 / 4) {
 				this.active_title := active_title
 
-				this.repeat_interval := Round(repeat_interval)
+				this.repeat_interval := (ri_tmp := Round(repeat_interval), ri_tmp < 50 ? 50 : ri_tmp)
 
 				this.floating_multiplier := floating_multiplier > 0.5 ? 0.5 : floating_multiplier < 0 ? 0 : floating_multiplier
 			} ; func __New
