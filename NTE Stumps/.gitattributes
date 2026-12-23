@@ -1,3 +1,4 @@
 *.md text working-tree-encoding=UTF-16LE-BOM
+*.MD text working-tree-encoding=UTF-16LE-BOM
 *.txt text working-tree-encoding=UTF-16LE-BOM
 *.ini text working-tree-encoding=UTF-16LE-BOM
