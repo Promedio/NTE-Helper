@@ -82,7 +82,7 @@ ContextColor(color := 1) {
 1. **不要对 TrayMenu 使用 `.SetColor()`**：一旦你对菜单调用了 AHK 自带的 `SetColor` 方法，菜单会退化为经典的非主题化样式（Classic Look），导致 `uxtheme` 的系统原生深色圆角/阴影效果失效，且左侧图标栏背景色无法被修改。
 2. **系统版本要求**：`uxtheme` 的 `135` 号序号函数（`SetPreferredAppMode`）需要 **Windows 10 1903 (Build 18362)** 或 **Windows 11** 才能生效（在 Win11 上会自动带有原生的圆角和亚克力/云母深色质感）。
 
-## 第轮：用户二
+## 第二轮：用户
 
 你提到的这个SevenKeyboard的封装，给个链接。
 
